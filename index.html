@@ -975,7 +975,7 @@ function bip(tipo) {
   } catch (e) {}
 }
 function vibrar(p) { try { navigator.vibrate && navigator.vibrate(p); } catch (e) {} }
-
+if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
 /* ================= INÍCIO ================= */
 irPara(S.inicio && !S.finalizado ? 'leitura' : (S.finalizado ? 'resumo' : 'coleta'));
 </script>
