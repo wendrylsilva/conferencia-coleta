@@ -1,8 +1,9 @@
 {
+  "id": "/conferencia-coleta/",
   "name": "Conferência de Coleta - TC Solutions",
   "short_name": "Conferência",
-  "start_url": "./",
-  "scope": "./",
+  "start_url": "/conferencia-coleta/",
+  "scope": "/conferencia-coleta/",
   "display": "standalone",
   "background_color": "#0A2540",
   "theme_color": "#0A2540",
