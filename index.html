@@ -7,6 +7,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>Conferência de Coleta - TC Solutions</title>
 <link rel="manifest" href="manifest.json">
+<link rel="preload" as="image" href="capa.jpg">
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -155,6 +156,20 @@ input:disabled,select:disabled{background:#F5F7FA;color:var(--sub)}
 .camBtns{display:grid;grid-template-columns:1fr 1fr 1.3fr;gap:8px}
 .camBtns .btn{margin:0;padding:13px 8px;font-size:14px}
 .camBtns .btn.sec{background:rgba(255,255,255,.18);color:#fff}
+/* Capa */
+#capa{position:fixed;inset:0;z-index:50;background:#00102F url('capa.jpg') center top / 100% auto no-repeat;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;transition:opacity .45s ease,transform .45s ease}
+#capa:before{content:"";position:absolute;inset:50% 0 0 0;background:linear-gradient(180deg,rgba(0,16,47,0) 0%,rgba(0,16,47,.55) 45%,rgba(0,16,47,.92) 100%);pointer-events:none}
+#capa.saindo{opacity:0;transform:scale(1.04);pointer-events:none}
+.capa-conteudo{position:relative;z-index:1;width:100%;max-width:420px;padding:0 28px calc(22px + env(safe-area-inset-bottom));text-align:center}
+#btnEntrar{width:100%;padding:18px;border:0;border-radius:18px;font:800 18px Inter,system-ui,sans-serif;letter-spacing:.6px;color:#fff;cursor:pointer;
+  background:linear-gradient(135deg,#1565C0,#2E8BFF);box-shadow:0 10px 30px rgba(46,139,255,.45),inset 0 1px 0 rgba(255,255,255,.25);animation:pulsar 2.4s ease-in-out infinite}
+#btnEntrar:active{transform:scale(.97)}
+@keyframes pulsar{0%,100%{box-shadow:0 10px 30px rgba(46,139,255,.40),inset 0 1px 0 rgba(255,255,255,.25)}50%{box-shadow:0 10px 42px rgba(46,139,255,.75),inset 0 1px 0 rgba(255,255,255,.25)}}
+#capaInfo{color:#CFE0F5;font-size:13px;margin-top:12px;min-height:18px}
+.assin{text-align:center;font-size:11px;letter-spacing:.4px;color:rgba(255,255,255,.55);margin-top:18px}
+.assin b{font-weight:700;color:rgba(255,255,255,.8)}
+.assin.app{color:#9AA6B5;margin:22px 0 6px}
+.assin.app b{color:#5F6B7A}
 #toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);padding:13px 18px;border-radius:12px;color:#fff;font-weight:600;font-size:15px;z-index:40;box-shadow:0 8px 22px rgba(0,0,0,.25);white-space:nowrap;background:var(--navy)}
 #toast.ok{background:var(--verde)}
 </style>
@@ -169,10 +184,19 @@ input:disabled,select:disabled{background:#F5F7FA;color:var(--sub)}
   <div id="chip" class="chip">Não iniciada</div>
 </header>
 
+<div id="capa">
+  <div class="capa-conteudo">
+    <button id="btnEntrar">ENTRAR</button>
+    <div id="capaInfo"></div>
+    <div class="assin">Desenvolvido por <b>@WendrylExpress</b></div>
+  </div>
+</div>
+
 <main>
   <section id="tColeta"></section>
   <section id="tLeitura" hidden></section>
   <section id="tResumo" hidden></section>
+  <div class="assin app">Desenvolvido por <b>@WendrylExpress</b></div>
 </main>
 
 <nav class="tabbar">
@@ -212,7 +236,7 @@ input:disabled,select:disabled{background:#F5F7FA;color:var(--sub)}
 const URL_PLANILHA = 'https://script.google.com/macros/s/AKfycbzJw8ffDbekbyr8WwoIBWc4esJnjt15Te1XeKpPuzzWuPtwTgs6nrGp53w_CjtqWuNC/exec';
 /* ======================== */
 
-pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+if (window.pdfjsLib) pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
 
 /* ================= CONSTANTES ================= */
 const $ = id => document.getElementById(id);
@@ -975,9 +999,22 @@ function bip(tipo) {
   } catch (e) {}
 }
 function vibrar(p) { try { navigator.vibrate && navigator.vibrate(p); } catch (e) {} }
+
 if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+
 /* ================= INÍCIO ================= */
 irPara(S.inicio && !S.finalizado ? 'leitura' : (S.finalizado ? 'resumo' : 'coleta'));
+
+/* Capa */
+(function () {
+  const andamento = S.inicio && !S.finalizado;
+  $('btnEntrar').textContent = andamento ? 'CONTINUAR CONFERÊNCIA' : 'ENTRAR';
+  $('capaInfo').textContent = andamento ? 'Conferência em andamento · ' + S.id : '';
+  $('btnEntrar').onclick = () => {
+    const c = $('capa'); c.classList.add('saindo');
+    setTimeout(() => { c.hidden = true; }, 450);
+  };
+})();
 </script>
 </body>
 </html>
